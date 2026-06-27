@@ -27,3 +27,39 @@ class SummarizeResponse(BaseModel):
     llm_model: str
     chunk_count: int
     chapters: List[Chapter]
+
+
+class IndexRequest(BaseModel):
+    url: HttpUrl = Field(..., description="The URL of the video to index for Q&A.")
+    whisper_model: str = Field(default="whisper-1")
+    llm_model: str = Field(default="gpt-4o-mini")
+    embedding_model: str = Field(default="text-embedding-3-small")
+
+
+class IndexResponse(BaseModel):
+    job_id: str
+    state: str
+
+
+class JobStatus(BaseModel):
+    job_id: str
+    url: str
+    state: str
+    progress: int
+    error: str | None = None
+
+
+class AskRequest(BaseModel):
+    question: str
+    k: int = Field(default=5, description="Number of cited chunks to retrieve.")
+
+
+class Citation(BaseModel):
+    start_ts: float
+    end_ts: float
+    chunk_text: str
+
+
+class AskResponse(BaseModel):
+    answer: str
+    citations: List[Citation]

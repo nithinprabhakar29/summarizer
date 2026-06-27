@@ -4,3 +4,7 @@ pydantic
 python-multipart
 yt-dlp
 openai
+numpy
+chromadb
+rank-bm25
+sentence-transformers

@@ -2,46 +2,8 @@ import json
 from typing import Any, Dict, List
 from openai import OpenAI
 
-def chunk_segments(segments: List[Dict[str, Any]], max_words: int = 1500, overlap_segments: int = 3) -> List[Dict[str, Any]]:
-    """
-    Groups smaller transcript segments into larger chunks with overlap
-    Uses simple word count approximation to enforce chunk limits without external tokenizers
-    Returns a list of chunks, retaining the exact start and end timestamps.
-    """
+from app.services.chunking import chunk_segments
 
-    chunks = []
-    current_chunk_segments = []
-    current_word_count = 0
-
-    for seg in segments:
-        words = len(seg["text"].split())
-        # If adding this segment exceeds the words limit, finalize the current chunk
-        if current_word_count + words > max_words and current_chunk_segments:
-            chunk_text = " ".join([s["text"] for s in current_chunk_segments])
-            chunks.append({
-                "text": chunk_text,
-                "start": current_chunk_segments[0]["start"],
-                "end": current_chunk_segments[-1]["end"]
-
-            })
-            # Retain the last few segments to create overlap
-
-            current_chunk_segments = current_chunk_segments[-overlap_segments:]
-            current_word_count = sum(len(s["text"].split()) for s in current_chunk_segments)
-
-        current_chunk_segments.append(seg)
-        current_word_count += words
-
-    # Add remaining segments as final chunk
-    if current_chunk_segments:
-        chunk_text = " ".join([s["text"] for s in current_chunk_segments])
-        chunks.append({
-            "text": chunk_text,
-            "start": current_chunk_segments[0]["start"],
-            "end": current_chunk_segments[-1]["end"]
-        })
-
-    return chunks
 
 def summarize_chunk(chunk_text: str, api_key: str, model_name: str, base_url: str | None = None) -> str:
     """
